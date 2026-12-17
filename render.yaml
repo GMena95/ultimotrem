@@ -1,0 +1,13 @@
+# Hospedagem gratuita no Render: conecte o repositório e use este blueprint.
+services:
+  - type: web
+    name: pinheiro-machado-ultimo-trem
+    runtime: node
+    buildCommand: node build.js
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
