@@ -89,6 +89,17 @@ F();localStorage.removeItem('pm3l');s.godUsed=1;s.over='win';submitRank();check(
 for(const tb of['geral','teleporte','itens','spawn'])telas('god-'+tb,()=>{godMenu(tb)});
 telas('morte',()=>{s.hp=-1;tick(1)});telas('herdeiro',()=>{s.dying='teste';heirStart()});telas('ranking-individual',()=>{RKT='ind';A('rank')});telas('ranking-linhagem',()=>{RKT='lin';A('rank')});
 F();godMenu('geral');godDo('train');check('God Mode completa o trem',ST().every(x=>x));godDo('t19');check('God Mode muda a hora',Math.floor((s.t%1440)/60)==19);godTp('cerro');check('God Mode teleporta',Math.abs(s.x-(P.find(p=>p.id=='cerro').ix+.5))<1);godGive(5);check('God Mode dá itens',have(GSEL)>=5);
+// 9) Colisão dos interiores: o que parece chão é andável; porta larga; saída andando; ajuda nos cantos
+{const flood=(sx,sy,step)=>{const seen=new Set(),q=[[sx,sy]],key=(x,y)=>Math.round(x/step)+','+Math.round(y/step);seen.add(key(sx,sy));while(q.length){const[x,y]=q.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx*step,ny=y+dy*step,k=key(nx,ny);if(!seen.has(k)&&free(nx,ny)){seen.add(k);q.push([nx,ny])}}}return seen};
+ for(const p of P.filter(p=>p.b)){F();enter(p);const reach=flood(s.x,s.y,.05),has=(x,y)=>reach.has(Math.round(x/.05)+','+Math.round(y/.05));let ruim=[];
+  for(let ty=2;ty<sc.h-1;ty++)for(let tx=1;tx<sc.w-1;tx++){if(sc.sol[ty*sc.w+tx])continue;let ok=false;for(let ox=.3;ox<=.7&&!ok;ox+=.05)for(let oy=.3;oy<=.9&&!ok;oy+=.05)if(has(tx+ox,ty+oy))ok=true;if(!ok)ruim.push(tx+','+ty)}
+  check('interior '+p.id+': todo chão visível é alcançável',ruim.length==0,ruim.join(' '));
+  check('interior '+p.id+': porta de saída larga (2 tiles)',!sc.sol[(sc.h-1)*sc.w+(sc.w>>1)]&&!sc.sol[(sc.h-1)*sc.w+(sc.w>>1)-1]&&free(sc.w/2,sc.h-.5)&&free(sc.w/2-.6,sc.h-.5)&&free(sc.w/2+.6,sc.h-.5));
+  const bordas=[];for(let j=2;j<sc.h-1;j++){if(!sc.sol[j*sc.w])bordas.push('E'+j);if(!sc.sol[j*sc.w+sc.w-1])bordas.push('D'+j)}check('interior '+p.id+': colunas das paredes laterais são sólidas (e desenhadas)',bordas.length==0,bordas.join(' '));
+  s.x=sc.w/2;s.y=sc.h-2.2;keys.s=1;for(let i=0;i<60&&sc.ind;i++)update(.05);keys.s=0;check('interior '+p.id+': andar até a porta leva para fora',!sc.ind&&sc.id=='w',sc.id)}
+ // ajuda nos cantos: passagem de 1 tile com o personagem desalinhado
+ F();const velho=sc;sc={id:'mock',ind:1,w:7,h:9,sol:new Uint8Array(63),objs:[],lights:[],fur:[],npcs:[]};for(let x=0;x<7;x++)sc.sol[4*7+x]=x==3?0:1;s.x=3.02;s.y=7.5;keys.w=1;for(let i=0;i<80;i++)update(.05);keys.w=0;
+ check('passagem estreita: desliza no canto e atravessa mesmo desalinhado',s.y<4,s.x.toFixed(2)+','+s.y.toFixed(2));sc=velho}
 check('tag do God Mode não aparece nas notas de versão',!/God Mode|modo de teste/i.test(NEWS.map(n=>n[1].join(' ')).join(' ')));
 `;
 try{eval(game+tests)}catch(e){fail.push('ERRO FATAL: '+e.stack.split('\n').slice(0,3).join(' | '))}
