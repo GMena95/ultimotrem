@@ -51,7 +51,13 @@ function getInt(p){if(INT[p.id])return INT[p.id];const sh=p.id=='oficina',w=sh?1
  c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,2*TS-6,w*TS,6);c.fillStyle='#fff8';c.fillRect(0,2*TS-12,w*TS,6);
  for(let i=2;i<w-2;i+=4){let g3=c.createLinearGradient(0,10,0,TS*1.4);g3.addColorStop(0,'#8ad8ff');g3.addColorStop(1,'#d8f4c8');c.fillStyle=g3;c.fillRect(i*TS,12,TS*1.6,TS*1.2);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(i*TS,12,TS*1.6,TS*1.2);c.beginPath();c.moveTo(i*TS+TS*.8,12);c.lineTo(i*TS+TS*.8,12+TS*1.2);c.stroke();lights.push({x:(i+.8)*TS,y:TS*2.2,r:110,w:1})}
  if(p.id=='bar'){const px=12.1*TS;c.fillStyle='#ffd23a';rr(c,px,10,TS*1.4,TS*1.6,4);c.fill();c.fillStyle='#222';c.font='800 10px Nunito,sans-serif';c.textAlign='center';c.fillText('BAILÃO',px+TS*.7,32);c.fillText('DO KOTINHA',px+TS*.7,46);c.fillText('ingressos aqui',px+TS*.7,62)}c.fillStyle=['#d8403a','#3a7ad8','#2fa070','#d8a020'][p.i%4];c.globalAlpha=.55;rr(c,(w/2-3)*TS,(h-3.2)*TS,6*TS,2.2*TS,14);c.fill();c.globalAlpha=1;
- for(let i=0;i<w;i++){sol[i]=sol[w+i]=1}for(let j=0;j<h;j++){sol[j*w]=1;sol[j*w+w-1]=1}for(let i=0;i<w;i++)if(i!=w>>1)sol[(h-1)*w+i]=1;
+ {const wc=pal[0],d1=(w>>1)-1,d2=w>>1;
+ for(const x0 of[0,(w-1)*TS]){c.fillStyle=wc;c.fillRect(x0,2*TS-6,TS,(h-2)*TS+6);c.fillStyle='rgba(0,0,0,.26)';c.fillRect(x0,2*TS-6,TS,(h-2)*TS+6);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(x0?x0:TS-4,2*TS-6,4,(h-2)*TS+6)}
+ for(let i=0;i<w;i++){if(i==d1||i==d2)continue;c.fillStyle=wc;c.fillRect(i*TS,(h-1)*TS,TS,TS);c.fillStyle='rgba(0,0,0,.26)';c.fillRect(i*TS,(h-1)*TS,TS,TS)}
+ c.fillStyle='rgba(255,255,255,.22)';c.fillRect(0,(h-1)*TS,d1*TS,4);c.fillRect((d2+1)*TS,(h-1)*TS,(w-d2-1)*TS,4);
+ c.fillStyle='#7a5a32';c.fillRect(d1*TS-6,(h-1)*TS-4,6,TS+4);c.fillRect((d2+1)*TS,(h-1)*TS-4,6,TS+4);
+ c.fillStyle='#b8383a';rr(c,d1*TS+6,(h-1)*TS+8,TS*2-12,TS-16,6);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.font='800 10px Nunito,sans-serif';c.textAlign='center';c.fillText('SAÍDA',w*TS/2,(h-1)*TS+TS/2+4)}
+for(let i=0;i<w;i++){sol[i]=sol[w+i]=1}for(let j=0;j<h;j++){sol[j*w]=1;sol[j*w+w-1]=1}for(let i=0;i<w;i++)if(i!=(w>>1)&&i!=(w>>1)-1)sol[(h-1)*w+i]=1;
  const fur=[];
  const box=(x,y,fw,fh,col,name,cont,id,ex)=>{const Ww=fw*TS,Hh=fh*TS,o2=document.createElement('canvas');o2.width=Ww+16;o2.height=Hh+30;const c2=o2.getContext('2d'),X=8,Y=14;
   c2.fillStyle='rgba(0,0,0,.28)';c2.beginPath();c2.ellipse(X+Ww/2,Y+Hh+4,Ww*.55,8,0,0,7);c2.fill();let t=c2.createLinearGradient(0,Y-8,0,Y+Hh*.55);t.addColorStop(0,'#fff6');t.addColorStop(1,'#0000');c2.fillStyle=col;rr(c2,X+2,Y-6,Ww-4,Hh+4,7);c2.fill();c2.fillStyle=t;c2.fill();c2.fillStyle='rgba(0,0,0,.22)';c2.fillRect(X+2,Y+Hh*.45,Ww-4,Hh*.55-2);c2.strokeStyle='rgba(0,0,0,.25)';c2.lineWidth=1.5;for(let i=1;i<fw;i++){c2.beginPath();c2.moveTo(X+i*TS,Y+Hh*.5);c2.lineTo(X+i*TS,Y+Hh);c2.stroke()}

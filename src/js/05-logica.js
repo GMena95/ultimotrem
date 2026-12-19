@@ -28,9 +28,12 @@ function enter(p){ev('visit',p.id);tf('enter');const I=getInt(p);s.ox=s.x;s.oy=s
 function freeSpot(x,y,rad){for(let r=0;r<=rad;r+=.5)for(let a=0;a<12;a++){const px=x+Math.cos(a*.5236)*r,py=y+Math.sin(a*.5236)*r;if(px>1.3&&py>2.7&&px<sc.w-1.3&&py<sc.h-.9&&!blocked(px-.32,py)&&!blocked(px+.32,py)&&!blocked(px,py-.3)&&!blocked(px,py+.3)&&!blocked(px-.32,py-.3)&&!blocked(px+.32,py-.3))return[px,py]}return[x,y]}
 function leave(){const p=sc.p;if(IZ.length==0)s.cl[p.id]=1;s.x=p.ix+.5;s.y=p.iy+.8;toWorld(s.x,s.y);snd('door')}
 function blocked(x,y){const X=Math.floor(x),Y=Math.floor(y);return X<0||Y<0||X>=sc.w||Y>=sc.h||sc.sol[Y*sc.w+X]}
-const free=(x,y)=>!blocked(x-.28,y)&&!blocked(x+.28,y)&&!blocked(x-.28,y-.25)&&!blocked(x+.28,y-.25);
+const free=(x,y)=>!blocked(x-.22,y)&&!blocked(x+.22,y)&&!blocked(x-.22,y-.2)&&!blocked(x+.22,y-.2);
+// move em um eixo; se bater num canto por pouco, desliza para o lado (passagens estreitas ficam fáceis)
+function mv1(ax,ay){if(free(s.x+ax,s.y+ay)){s.x+=ax;s.y+=ay;return}const k=Math.min(Math.abs(ax)+Math.abs(ay),.06);if(ax){for(const o of[.2,-.2])if(free(s.x+ax,s.y+o)){s.y+=Math.sign(o)*k;return}}else if(ay){for(const o of[.2,-.2])if(free(s.x+o,s.y+ay)){s.x+=Math.sign(o)*k;return}}}
 function update(dt){if(!s||B||s.over||s.dying||MO()||!sc)return;let vx=0,vy=0;if(keys.ArrowLeft||keys.a)vx--;if(keys.ArrowRight||keys.d)vx++;if(keys.ArrowUp||keys.w)vy--;if(keys.ArrowDown||keys.s)vy++;if(!vx&&!vy){vx=JX;vy=JY}
- const m=Math.hypot(vx,vy);mvg=m>.12?1:0;let sp=0;if(m>.12){const run=(sprint||keys.Shift)&&s.en>8;sp=(run?5.4:3.3)*(s.pet==4?1.2:1)*((s.god&&s.god.spd)?2:1)*Math.min(1,m);if(run)s.en-=.9*dt*(s.pet==4?.6:1);const nx=s.x+vx/m*sp*dt,ny=s.y+vy/m*sp*dt;if(free(nx,s.y))s.x=nx;if(free(s.x,ny))s.y=ny;if(vx)face=vx<0;walk+=dt*sp*2.6;s.walk=(s.walk||0)+sp*dt;stp+=dt*sp;if(stp>1.15){stp=0;snd(sc.ind?'stepi':'step')}}
+ const m=Math.hypot(vx,vy);mvg=m>.12?1:0;let sp=0;if(m>.12){const run=(sprint||keys.Shift)&&s.en>8;sp=(run?5.4:3.3)*(s.pet==4?1.2:1)*((s.god&&s.god.spd)?2:1)*Math.min(1,m);if(run)s.en-=.9*dt*(s.pet==4?.6:1);mv1(vx/m*sp*dt,0);mv1(0,vy/m*sp*dt);if(vx)face=vx<0;walk+=dt*sp*2.6;s.walk=(s.walk||0)+sp*dt;stp+=dt*sp;if(stp>1.15){stp=0;snd(sc.ind?'stepi':'step')}}
+ if(sc.ind&&sc.p&&s.y>sc.h-.65&&Math.abs(s.x-sc.w/2)<1.2){leave();return}
  tacc+=dt*[4,2.4,1.2][CFG.day];while(tacc>=1){tacc--;tick(1)}
  if(s.pet){const dx=s.x-PT.x,dy=s.y-PT.y,d=Math.hypot(dx,dy);if(d>6){PT.x=s.x;PT.y=s.y}else if(d>1.15){const v=Math.min(7,3+d*2)*dt,nx=PT.x+dx/d*v,ny=PT.y+dy/d*v;if(free(nx,PT.y))PT.x=nx;if(free(PT.x,ny))PT.y=ny;PT.ph+=dt*9;PT.f=dx<0?1:0}else PT.ph+=dt*1.2;if(ch(dt*.03))snd(['','bark','meow','qq','neigh'][s.pet])}
  const night1=sc.ind?0:night(),rad=(sc.ind?4.2:(night1?8.5:6)-(wx()=='garoa'?2:0))*(s.pet==3?.7:1);
