@@ -1,23 +1,30 @@
 // Servidor sem dependências: npm start → http://localhost:3000
 // Serve o jogo, guarda o ranking (Upstash Redis ou arquivo) e faz o multijogador (WebSocket manual, até 4 por sala).
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
-const PORT=process.env.PORT||3000,rooms=new Map(),RANK=path.join(__dirname,'ranking.json'),lastPost=new Map();let NID=1,ranking=[];
-try{ranking=JSON.parse(fs.readFileSync(RANK,'utf8'))}catch(e){}
-// ---- Ranking: com UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN fica salvo fora do servidor (não zera ao reiniciar)
-const UPU=process.env.UPSTASH_REDIS_REST_URL,UPT=process.env.UPSTASH_REDIS_REST_TOKEN,RK='pm:ranking',MAXR=5000,mode=()=>UPU&&UPT?'redis':'arquivo';
+const PORT=process.env.PORT||3000,rooms=new Map(),RANK=path.join(__dirname,'ranking.json'),lastPost=new Map();let NID=1;
+// ---- Ranking: com UPSTASH_REDIS_REST_URL e UPSTASH_REDIS_REST_TOKEN fica salvo fora do servidor (não zera ao reiniciar).
+// Duas listas: individual (cada personagem) e linhagem (soma das gerações).
+const UPU=process.env.UPSTASH_REDIS_REST_URL,UPT=process.env.UPSTASH_REDIS_REST_TOKEN,RK='pm:ranking',RL='pm:linhagem',MAXR=5000,mode=()=>UPU&&UPT?'redis':'arquivo';
+let mem={};try{const j=JSON.parse(fs.readFileSync(RANK,'utf8'));mem=Array.isArray(j)?{[RK]:j}:j}catch(e){}
+const saveMem=()=>fs.writeFile(RANK,JSON.stringify(mem),()=>{}),godHits=new Map();
 async function redis(cmd){const r=await fetch(UPU,{method:'POST',headers:{Authorization:'Bearer '+UPT,'Content-Type':'application/json'},body:JSON.stringify(cmd)});const j=await r.json();if(j.error)throw new Error(j.error);return j.result}
-async function rankTop(){if(mode()=='redis'){try{return(await redis(['ZREVRANGE',RK,'0','9'])).map(x=>JSON.parse(x))}catch(e){console.error('redis:',e.message)}}return ranking.slice(0,10)}
-async function rankAdd(e){const m=JSON.stringify(e);
-  if(mode()=='redis'){try{await redis(['ZADD',RK,String(e.sc),m]);const pos=(await redis(['ZREVRANK',RK,m]))+1;await redis(['ZREMRANGEBYRANK',RK,'0',String(-(MAXR+1))]);return{pos,top:await rankTop()}}catch(x){console.error('redis:',x.message)}}
-  ranking.push(e);ranking.sort((a,b)=>b.sc-a.sc);ranking=ranking.slice(0,MAXR);fs.writeFile(RANK,JSON.stringify(ranking),()=>{});return{pos:ranking.indexOf(e)+1,top:ranking.slice(0,10)}}
+async function rankTop(key){key=key||RK;if(mode()=='redis'){try{return(await redis(['ZREVRANGE',key,'0','9'])).map(x=>JSON.parse(x))}catch(e){console.error('redis:',e.message)}}return(mem[key]||[]).slice(0,10)}
+async function rankAdd(e,key){key=key||RK;const m=JSON.stringify(e);
+  if(mode()=='redis'){try{await redis(['ZADD',key,String(e.sc),m]);const pos=(await redis(['ZREVRANK',key,m]))+1;await redis(['ZREMRANGEBYRANK',key,'0',String(-(MAXR+1))]);return pos}catch(x){console.error('redis:',x.message)}}
+  const L=mem[key]=mem[key]||[];L.push(e);L.sort((a,b)=>b.sc-a.sc);if(L.length>MAXR)L.length=MAXR;saveMem();return L.indexOf(e)+1}
 const json=(r,code,o)=>{r.statusCode=code;r.setHeader('Content-Type','application/json');r.end(JSON.stringify(o))};
-const server=http.createServer(async(q,r)=>{
-  if(q.url==='/health'){r.end('ok '+mode());return}
-  if(q.url==='/api/rank'&&q.method==='GET'){json(r,200,await rankTop());return}
-  if(q.url==='/api/rank'&&q.method==='POST'){let b='';q.on('data',d=>{b+=d;if(b.length>2e4)q.destroy()});q.on('end',async()=>{try{const m=JSON.parse(b),ip=q.socket.remoteAddress,now=Date.now();
+const body=(q,max)=>new Promise(res=>{let b='';q.on('data',d=>{b+=d;if(b.length>max)q.destroy()});q.on('end',()=>res(b))});
+const server=http.createServer(async(q,r)=>{const u=new URL(q.url,'http://x');
+  if(u.pathname==='/health'){r.end('ok '+mode());return}
+  if(u.pathname==='/api/rank'&&q.method==='GET'){json(r,200,await rankTop(u.searchParams.get('tipo')=='linhagem'?RL:RK));return}
+  if(u.pathname==='/api/rank'&&q.method==='POST'){try{const m=JSON.parse(await body(q,2e4)),ip=q.socket.remoteAddress,now=Date.now();
     if(now-(lastPost.get(ip)||0)<3000){json(r,429,{});return}lastPost.set(ip,now);
-    const e={n:String(m.n||'Anônimo').replace(/[<>&"']/g,'').slice(0,14),sc:Math.max(0,Math.min(200000,m.sc|0)),d:m.d|0,k:m.k|0,w:m.w?1:0,t:now,v:String(m.v||'').replace(/[^0-9.]/g,'').slice(0,12)};
-    json(r,200,await rankAdd(e))}catch(x){json(r,400,{})}});return}
+    const clean=x=>({n:String(x.n||'Anônimo').replace(/[<>&"']/g,'').slice(0,14),sc:Math.max(0,Math.min(500000,x.sc|0)),d:x.d|0,k:x.k|0,g:x.g|0,w:x.w?1:0,t:now,v:String(x.v||'').replace(/[^0-9.]/g,'').slice(0,12)});
+    if(m.lin||m.ind){const posLin=m.lin?await rankAdd(clean(m.lin),RL):0,posInd=[];for(const x of(Array.isArray(m.ind)?m.ind:[]).slice(0,4))posInd.push(await rankAdd(clean(x),RK));json(r,200,{posLin,posInd})}
+    else{const pos=await rankAdd(clean(m),RK);json(r,200,{pos,top:await rankTop(RK)})}}catch(x){json(r,400,{})}return}
+  if(u.pathname==='/api/god'&&q.method==='POST'){try{const ip=q.socket.remoteAddress,now=Date.now(),h=(godHits.get(ip)||[]).filter(x=>now-x<60000);
+    if(h.length>=5){json(r,429,{ok:false});return}h.push(now);godHits.set(ip,h);const secret=process.env.GOD_CODE;if(!secret){json(r,200,{ok:false,off:true});return}
+    const m=JSON.parse(await body(q,1e3)),a=crypto.createHash('sha256').update(String(m.code||'')).digest(),c=crypto.createHash('sha256').update(secret).digest();json(r,200,{ok:crypto.timingSafeEqual(a,c)})}catch(x){json(r,400,{ok:false})}return}
   fs.readFile(path.join(__dirname,'public','index.html'),(e,d)=>{r.setHeader('Content-Type','text/html; charset=utf-8');r.end(d||'erro')});
 });
 server.on('upgrade',(req,sock)=>{const key=req.headers['sec-websocket-key'];if(!key){sock.destroy();return}

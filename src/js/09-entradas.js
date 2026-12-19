@@ -4,10 +4,10 @@
  const sp=$('#sp');sp.addEventListener('pointerdown',e=>{e.preventDefault();sprint=1});['pointerup','pointerleave','pointercancel'].forEach(v=>sp.addEventListener(v,()=>sprint=0));
  $('#ba').onclick=()=>A('act');
  addEventListener('keydown',e=>{aInit();const k=e.key.length==1?e.key.toLowerCase():e.key,ae=document.activeElement,typ=ae&&ae.type=='text',arr=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'];
- if(MO()||B){const root=crOn()?'#cr':MO()?'#mb':'#bp';if(k=='Escape'){if(CRK=='map')crClose();else if(CRK=='final')finalSkip();else if(CRK=='wiz')wprev();else if($('#md').style.display=='flex'&&!(s&&s.over))goBack();return}if(typ&&!k.startsWith('Arrow'))return;if(arr.includes(k)){e.preventDefault();navM(root,k)}else if(k=='e'||k==' '){e.preventDefault();navM(root,'act')}else if(k=='q'&&s&&!typ)cycW();return}
+ if(MO()||B){const root=crOn()?'#cr':MO()?'#mb':'#bp';if(k=='Escape'){if(CRK=='map')crClose();else if(CRK=='final')finalSkip();else if(CRK=='wiz')wprev();else if($('#md').style.display=='flex'&&!(s&&(s.over||s.dying)))goBack();return}if(typ&&!k.startsWith('Arrow'))return;if(arr.includes(k)){e.preventDefault();navM(root,k)}else if(k=='e'||k==' '){e.preventDefault();navM(root,'act')}else if(k=='q'&&s&&!typ)cycW();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();keys[k]=1;if(!s||!sc)return;
  if(k=='e'||k==' ')A('act');else if(k=='q')cycW();else if(/^[1-9]$/.test(k)){const L=Object.keys(WEAP).filter(wok);if(L[+k-1])equip(L[+k-1])}else if(k=='Escape')A('pause')});
-addEventListener('popstate',()=>{if(MO()){if(CRK=='map')crClose();else if(CRK=='final')finalSkip();else if(CRK=='wiz')wprev();else if(!(s&&s.over))goBack()}});
+addEventListener('popstate',()=>{if(MO()){if(CRK=='map')crClose();else if(CRK=='final')finalSkip();else if(CRK=='wiz')wprev();else if(!(s&&(s.over||s.dying)))goBack()}});
 addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;keys[k]=0;if(k==' '&&(MO()||B))e.preventDefault()});
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.bt,.ic,.sw'))snd('click')},true);document.addEventListener('pointerdown',aInit,{once:false,passive:true});
  addEventListener('resize',resize);resize()})();

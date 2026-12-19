@@ -70,3 +70,5 @@ button.sw{padding:0;cursor:pointer}
 .fcap{position:absolute;left:0;right:0;bottom:14%;text-align:center;color:#fff;font:900 20px Cinzel,serif;text-shadow:0 2px 12px #000;padding:0 22px}
 .fres{position:absolute;inset:7% 5%;background:var(--gl);border:1px solid var(--ln);border-radius:22px;padding:16px;overflow:auto;backdrop-filter:blur(8px)}.fres h2{margin:0 0 6px}.fres .bt{display:block;width:100%;margin:8px 0}
 .fskip{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2}
+
+#gc{-webkit-text-security:disc}

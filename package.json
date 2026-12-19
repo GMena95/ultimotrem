@@ -1,6 +1,6 @@
 {
   "name": "pinheiro-machado-ultimo-trem",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "RPG de sobrevivência zumbi em mundo aberto, ambientado em Pinheiro Machado/RS, com multijogador cooperativo.",
   "main": "server.js",
   "engines": { "node": ">=18" },

@@ -8,7 +8,7 @@ com servidor Node opcional para **multijogador (até 4 por sala)**, **ranking gl
 
 ```bash
 npm start        # gera o jogo e abre em http://localhost:3000
-npm test         # roda os testes automáticos (109 verificações)
+npm test         # roda os testes automáticos (verificações automáticas)
 ```
 
 Para jogar com amigos na mesma rede Wi-Fi, abra `http://IP-DO-COMPUTADOR:3000` em cada aparelho
@@ -37,11 +37,15 @@ O disco do Render grátis é temporário, então o ranking fica num Redis extern
 3. No Render, em **Environment**, adicione as duas variáveis e faça um novo deploy.
 4. Confira em `/health`: deve responder `ok redis`. Sem as variáveis responde `ok arquivo` (ranking local, que zera ao reiniciar).
 
-O histórico completo (até 5.000 partidas) fica guardado; o jogo mostra só o Top 10.
+Há dois rankings: **Linhagem** (soma de todas as gerações da família) e **Individual** (cada personagem). O histórico completo (até 5.000 de cada) fica guardado; o jogo mostra só o Top 10.
+
+## Modo de teste (God Mode)
+
+É secreto: no título (ou em Configurações > Sobre), toque 7 vezes na versão e digite o código. O código é validado pelo servidor e definido por você na variável `GOD_CODE` (qualquer frase). Sem a variável, o modo de teste fica desligado. Partidas que usam o modo de teste não entram no ranking.
 
 ## Versões
 
-Fase atual: **Alfa 0.1.0**. Escala: Pré-alfa → Alfa → Beta → Pré-lançamento → 1.0.
+Fase atual: **Alfa 0.2.0**. Escala: Pré-alfa → Alfa → Beta → Pré-lançamento → 1.0.
 A versão fica em `src/js/00-core.js` (`VER`) e no `package.json`. As notas ficam em `NEWS` (`src/js/08-interface.js`).
 
 ## Hospedar online
